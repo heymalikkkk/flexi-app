@@ -16,6 +16,26 @@ To start it automatically, add Flexi in System Settings > General > Login Items.
 - [Claude Code](https://claude.com/claude-code), installed and logged in
 - Spotify desktop app (optional, for the music controls)
 
+## Using Flexi
+
+- **Menu bar:** shows how much of your 5-hour session limit you've used. It turns orange at 75% and red at 90%.
+- **Menu:** click the percentage to see each limit and when it resets. You can also refresh, open the usage page, or turn the island on or off with **Show Notch Island**.
+- **Island:** hover over the notch to see your limits and control Spotify. macOS asks for permission to control Spotify the first time.
+
+Usage updates every 3 minutes and when your Mac wakes up.
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| "Not logged in to Claude Code" | Log in to Claude Code, then choose **Refresh** |
+| "Signed out — log in to Claude Code again" | Log in to Claude Code again, then choose **Refresh** |
+| Spotify controls don't work | Allow Flexi to control Spotify in System Settings > Privacy & Security > Automation |
+
+## Uninstall
+
+Choose **Quit Flexi** from the menu, then move Flexi from Applications to the Trash. If you added it to Login Items, remove it there too.
+
 ## Privacy
 
 Flexi reads the login Claude Code saved in your Keychain and sends it only to Anthropic, to check your usage. If the login has expired, Flexi renews it and saves it back to the Keychain. Album art is downloaded from Spotify. Nothing is sent anywhere else.
