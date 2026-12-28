@@ -67,3 +67,7 @@ With Xcode or its command line tools installed:
 This creates `build/Flexi.app` and `build/Flexi.dmg`.
 
 Flexi is an independent project, not affiliated with Anthropic or Spotify.
+
+## License
+
+[MIT](LICENSE). You can use, change and share Flexi, as long as you keep the copyright notice.
