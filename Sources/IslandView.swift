@@ -609,7 +609,7 @@ struct UsageStrip: View {
 
     var body: some View {
         HStack(spacing: 18) {
-            if let e = store.error {
+            if let e = store.error, store.limits.isEmpty {
                 Text(e).font(.system(size: 12)).foregroundStyle(warnOrange).lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else if store.limits.isEmpty {
@@ -617,7 +617,7 @@ struct UsageStrip: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             ForEach(store.limits.prefix(2)) { l in
-                cell("Claude \(l.name)", l.percent, levelColor(l.percent), resetText(l.resetsAt))
+                cell("Claude \(l.name)", l.percent, levelColor(l.percent), note(l))
             }
             Button(action: openCPU) {
                 cell("CPU", cpu.total ?? 0, cpuColor(cpu.total ?? 0),
@@ -626,6 +626,14 @@ struct UsageStrip: View {
             }
             .buttonStyle(.plain).help("See what is using the CPU")
         }
+    }
+
+    /// When the last check failed, says how old the number is.
+    func note(_ l: Limit) -> String {
+        if store.error != nil, let t = store.lastUpdated {
+            return "as of \(t.formatted(date: .omitted, time: .shortened))"
+        }
+        return resetText(l.resetsAt)
     }
 
     func cell(_ name: String, _ p: Double, _ color: Color, _ note: String) -> some View {

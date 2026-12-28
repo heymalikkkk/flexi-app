@@ -43,9 +43,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         applySettings()
         NotificationCenter.default.addObserver(
             self, selector: #selector(settingsChanged), name: UserDefaults.didChangeNotification, object: nil)
-        rebuildMenu()
+        store.restore()
+        showUsage()
         refresh()
-        timer = Timer.scheduledTimer(withTimeInterval: 180, repeats: true) { [weak self] _ in self?.refresh() }
+        timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            if let self, Date() >= self.store.nextCheck { self.refresh() }
+        }
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(refresh), name: NSWorkspace.didWakeNotification, object: nil)
     }
@@ -94,25 +97,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         button.attributedTitle = title
     }
 
+    /// From the menu, or after waking up.
     @objc func refresh() {
+        guard !store.limited || Date() >= store.nextCheck, !checking else { return }
+        checking = true
         fetchLimits { result in
             DispatchQueue.main.async {
-                switch result {
-                case .success(let limits):
-                    self.store.limits = limits
-                    self.store.error = nil
-                    self.store.lastUpdated = Date()
-                    let s = limits.first!
-                    let color: NSColor? = s.percent >= 90 ? .systemRed : (s.percent >= 75 ? .systemOrange : nil)
-                    self.setTitle("\(Int(s.percent.rounded()))%", color: color)
-                case .failure(let e):
-                    self.store.limits = []
-                    self.store.error = "\(e)"
-                    self.setTitle("—", color: nil)
-                }
-                self.rebuildMenu()
+                self.checking = false
+                self.store.apply(result)
+                self.showUsage()
             }
         }
+    }
+    private var checking = false
+
+    func showUsage() {
+        if let s = store.session {
+            setTitle(pct(s.percent), color: s.percent >= 90 ? .systemRed : s.percent >= 75 ? .systemOrange : nil)
+        } else {
+            setTitle(store.error == nil ? "…" : "—", color: nil)
+        }
+        rebuildMenu()
     }
 
     func rebuildMenu() {

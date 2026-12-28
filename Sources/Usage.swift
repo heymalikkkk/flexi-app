@@ -6,7 +6,7 @@ import AppKit
 import SwiftUI
 import Foundation
 
-struct Limit: Identifiable {
+struct Limit: Identifiable, Codable {
     let name: String
     let percent: Double
     let resetsAt: Date?
@@ -15,12 +15,14 @@ struct Limit: Identifiable {
 
 enum FetchError: Error, CustomStringConvertible {
     case noLogin, expired, unauthorized, http(Int), bad(String)
+    case limited(TimeInterval)       // asked to wait this many seconds
     var description: String {
         switch self {
         case .noLogin: return "Not logged in to Claude Code"
         case .expired, .unauthorized: return "Signed out — log in to Claude Code again"
         case .http(let c): return "Server error (\(c))"
         case .bad(let s): return s
+        case .limited: return "Claude is limiting usage checks for now"
         }
     }
 }
@@ -203,6 +205,11 @@ func requestUsage(_ token: String) -> Result<[Limit], Error> {
         defer { sem.signal() }
         if let err { result = .failure(err); return }
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        if code == 429 {
+            let wait = (resp as? HTTPURLResponse)?.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init)
+            result = .failure(FetchError.limited(wait ?? 0))
+            return
+        }
         if code == 401 { result = .failure(FetchError.unauthorized); return }
         guard code == 200, let data,
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -267,5 +274,61 @@ final class UsageStore: ObservableObject {
     @Published var error: String?
     @Published var lastUpdated: Date?
     var session: Limit? { limits.first }
+
+    /// No check happens before this.
+    private(set) var nextCheck = Date.distantPast
+    /// True while Claude has asked Flexi to wait; Refresh waits too.
+    private(set) var limited = false
+    private var failures = 0
+    static let interval: TimeInterval = 300
+    private static let key = "lastUsage"
+    private struct Saved: Codable { var limits: [Limit]; var at: Date }
+
+    /// The numbers from before a restart, unless a limit has been reset since.
+    func restore(now: Date = Date()) {
+        guard let d = UserDefaults.standard.data(forKey: Self.key),
+              let s = try? JSONDecoder().decode(Saved.self, from: d) else { return }
+        limits = s.limits
+        lastUpdated = s.at
+        dropOutdated(now: now)
+    }
+
+    /// Old numbers stay on screen through a passing problem, but not past their reset or a lost login.
+    func apply(_ result: Result<[Limit], Error>, now: Date = Date()) {
+        switch result {
+        case .success(let l):
+            limits = l
+            error = nil
+            lastUpdated = now
+            failures = 0
+            limited = false
+            nextCheck = now.addingTimeInterval(Self.interval)
+            if let d = try? JSONEncoder().encode(Saved(limits: l, at: now)) {
+                UserDefaults.standard.set(d, forKey: Self.key)
+            }
+        case .failure(let e):
+            failures += 1
+            var wait = min(1800, Self.interval * pow(2, Double(min(failures, 5) - 1)))    // 5, 10, 20, 30 minutes
+            limited = false
+            switch e as? FetchError {
+            case .limited(let asked):
+                limited = true
+                wait = max(wait, min(asked, 6 * 3600))
+            case .noLogin, .expired, .unauthorized:
+                limits = []
+                wait = Self.interval
+            case .http, .bad: break
+            case nil: wait = 60                    // no internet: try again soon
+            }
+            nextCheck = now.addingTimeInterval(wait)
+            dropOutdated(now: now)
+            let text = e is FetchError ? "\(e)" : "Can't reach Claude. Check your internet connection"
+            error = limited ? "\(text). Next check at \(nextCheck.formatted(date: .omitted, time: .shortened))" : text
+        }
+    }
+
+    private func dropOutdated(now: Date) {
+        if limits.contains(where: { ($0.resetsAt ?? .distantFuture) <= now }) { limits = [] }
+    }
 }
 

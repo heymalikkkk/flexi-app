@@ -40,6 +40,7 @@ Percentages in the process list are shares of the whole Mac. Activity Monitor co
 
 | What you see | What to do |
 | --- | --- |
+| "Claude is limiting usage checks for now" | Nothing. Flexi keeps the last numbers and checks again by itself |
 | "Not logged in to Claude Code" | Log in to Claude Code, then choose **Refresh** |
 | "Signed out — log in to Claude Code again" | Log in to Claude Code again, then choose **Refresh** |
 | Music controls don't work | Allow Flexi to control Spotify or Music in System Settings > Privacy & Security > Automation |
