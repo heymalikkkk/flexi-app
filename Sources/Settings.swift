@@ -10,6 +10,7 @@ struct SettingsView: View {
     @AppStorage(Pref.power) private var power = true
     @AppStorage(Pref.calendar) private var calendar = false
     @AppStorage(Pref.reminders) private var reminders = false
+    @AppStorage(Pref.sidePanel) private var sidePanel = "calendar"
     @AppStorage(Pref.hud) private var hud = false
     @State private var hudAllowed = HUDKeys.allowed
 
@@ -30,6 +31,15 @@ struct SettingsView: View {
                     Text("Warn me when the Mac is busy")
                     Text("Appears in the notch when CPU stays above \(Int(CPUMonitor.highLoad))%, with the busiest process.")
                 }
+            }
+            Section("Right side of Home") {
+                Picker("Show", selection: $sidePanel) {
+                    Text("Calendar").tag("calendar")
+                    Text("Song lyrics").tag("lyrics")
+                }
+                .pickerStyle(.segmented)
+                Text("Lyrics come from lrclib.net. Flexi sends it the song's title, artist and length.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section("Calendar") {
                 Toggle("Show calendar events", isOn: $calendar)

@@ -124,6 +124,10 @@ final class IslandController: NSObject {
     /// Two fingers down opens, up closes, sideways changes the song. One action per swipe.
     private func scrolled(_ e: NSEvent) {
         guard Pref.on(Pref.gestures), e.hasPreciseScrollingDeltas else { return }
+        // Untimed lyrics scroll by hand, so leave swipes over them alone.
+        if state.expanded, state.tab == .home, model.lyrics.scrolls,
+           UserDefaults.standard.string(forKey: Pref.sidePanel) == "lyrics",
+           NSEvent.mouseLocation.x > screenFrame.midX { return }
         if e.phase == .began { swipe = .zero; swipeDone = false }
         guard !swipeDone, e.phase == .changed || e.phase == .began, pointerInside() else { return }
         // Measure finger movement, whichever way "natural scrolling" is set.

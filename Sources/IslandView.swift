@@ -419,10 +419,10 @@ struct HomeTab: View {
                         Hint(symbol: "web.camera", text: "Flexi isn't allowed to use the camera",
                              button: "Open System Settings") { openPrivacySettings("Camera") }
                     } else {
-                        AgendaTile(agenda: model.agenda)
+                        SidePanel(model: model)
                     }
                 }
-                .frame(width: 232)
+                .frame(width: 270)
                 .frame(maxHeight: .infinity)
             }
             .frame(height: 104)

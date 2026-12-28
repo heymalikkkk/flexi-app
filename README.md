@@ -2,7 +2,7 @@
 
 Flexi turns the MacBook notch into a small control center: your Claude usage limits, CPU load, music, calendar, a file shelf and a mirror. Usage and CPU also show in the menu bar.
 
-<p align="center"><img src="docs/home.png" width="720" alt="The open island, with music, calendar, Claude usage and CPU"></p>
+<p align="center"><img src="docs/lyrics.png" width="720" alt="The open island, with music, lyrics, Claude usage and CPU"></p>
 <p align="center"><img src="docs/cpu.png" width="720" alt="The CPU tab, with the busiest processes"></p>
 
 ## Install
@@ -26,7 +26,7 @@ Hover over the notch to open the island, or swipe down on it with two fingers. S
 - **Claude usage:** your 5-hour and weekly limits, and when they reset. Orange from 75%, red from 90%.
 - **CPU:** the load on the whole Mac. The CPU tab shows the last 3 minutes and the five busiest processes. "Heavy" means a process is using at least one full processor core. If CPU stays above 80% for about 10 seconds, a warning with the busiest process appears in the notch.
 - **Music:** artwork, controls and seeking for Spotify and Apple Music.
-- **Calendar and reminders:** off until you turn them on.
+- **Calendar or lyrics:** use the two buttons on the right of Home to switch. Lyrics follow the song, and clicking a line jumps to it. Calendar and reminders are off until you turn them on.
 - **Shelf:** drag files to the notch to keep them handy, then drag them out or AirDrop them. Files stay where they are; the shelf only points to them.
 - **Mirror:** a quick look in the camera. Nothing is recorded.
 - **Battery:** shows when the charger is connected or the battery is low.
@@ -51,7 +51,7 @@ Choose **Quit Flexi** from the menu, then move Flexi from Applications to the Tr
 
 ## Privacy
 
-Flexi reads the login Claude Code saved in your Keychain and sends it only to Anthropic, to check your usage. If the login has expired, Flexi renews it and saves it back to the Keychain. Album art is downloaded from Spotify. Calendar, camera, files and CPU readings stay on your Mac.
+Flexi reads the login Claude Code saved in your Keychain and sends it only to Anthropic, to check your usage. If the login has expired, Flexi renews it and saves it back to the Keychain. Album art is downloaded from Spotify. If you choose lyrics, the title, artist and length of the song are sent to [LRCLIB](https://lrclib.net), a free lyrics database, to find them. Calendar, camera, files and CPU readings stay on your Mac.
 
 The usage endpoint isn't a documented public API, so it may change or stop working.
 

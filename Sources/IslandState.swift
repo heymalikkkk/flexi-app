@@ -66,6 +66,7 @@ final class Model {
     let cpu = CPUMonitor()
     let battery = Battery()
     let agenda = Agenda()
+    let lyrics = Lyrics()
     let shelf = Shelf()
     let mirror = Mirror()
     let state = IslandState()

@@ -52,6 +52,17 @@ import SwiftUI
     island("closed-charging") { $0.state.activity = .power(percent: 84, pluggedIn: true) }
     island("closed-cpu") { $0.state.activity = .cpu(percent: 92, process: "Video Export") }
     island("open-home") { play($0); $0.state.expanded = true }
+    let words = ["First sample line", "Second sample line", "This is the line being sung right now",
+                 "The next line follows", "", "And another one after that"]
+    UserDefaults.standard.setVolatileDomain([Pref.sidePanel: "lyrics"], forName: UserDefaults.argumentDomain)
+    island("open-lyrics") {
+        play($0)
+        $0.state.expanded = true
+        $0.lyrics.preview($0.music.track!, .synced(words.enumerated().map {
+            LyricLine(id: $0, time: 75 + Double($0) * 4, text: $1) }))
+    }
+    island("open-lyrics-none") { play($0); $0.state.expanded = true; $0.lyrics.preview($0.music.track!, .missing) }
+    UserDefaults.standard.setVolatileDomain([:], forName: UserDefaults.argumentDomain)
     island("open-empty") { $0.state.expanded = true }
     island("open-cpu") { $0.state.expanded = true; $0.state.tab = .cpu }
     island("open-shelf") { $0.state.expanded = true; $0.state.tab = .shelf }
