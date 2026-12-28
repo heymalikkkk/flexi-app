@@ -1,6 +1,9 @@
 <p align="center"><img src="Resources/flexi-logo.png" width="420" alt="Flexi"></p>
 
-Flexi shows your Claude usage limits in the macOS menu bar, plus an "island" around the MacBook notch that opens when you hover over it. The island also shows what's playing in Spotify, with play, pause and skip controls.
+Flexi turns the MacBook notch into a small control center: your Claude usage limits, CPU load, music, calendar, a file shelf and a mirror. Usage and CPU also show in the menu bar.
+
+<p align="center"><img src="docs/home.png" width="720" alt="The open island, with music, calendar, Claude usage and CPU"></p>
+<p align="center"><img src="docs/cpu.png" width="720" alt="The CPU tab, with the busiest processes"></p>
 
 ## Install
 
@@ -14,15 +17,24 @@ To start it automatically, add Flexi in System Settings > General > Login Items.
 
 - macOS 14 or later
 - [Claude Code](https://claude.com/claude-code), installed and logged in
-- Spotify desktop app (optional, for the music controls)
+- Spotify or Apple Music (optional, for the music controls)
 
 ## Using Flexi
 
-- **Menu bar:** shows how much of your 5-hour session limit you've used. It turns orange at 75% and red at 90%.
-- **Menu:** click the percentage to see each limit and when it resets. You can also refresh, open the usage page, or turn the island on or off with **Show Notch Island**.
-- **Island:** hover over the notch to see your limits and control Spotify. macOS asks for permission to control Spotify the first time.
+Hover over the notch to open the island, or swipe down on it with two fingers. Swipe up to close it, or sideways to change the song.
 
-Usage updates every 3 minutes and when your Mac wakes up.
+- **Claude usage:** your 5-hour and weekly limits, and when they reset. Orange from 75%, red from 90%.
+- **CPU:** the load on the whole Mac. The CPU tab shows the last 3 minutes and the five busiest processes. "Heavy" means a process is using at least one full processor core. If CPU stays above 80% for about 10 seconds, a warning with the busiest process appears in the notch.
+- **Music:** artwork, controls and seeking for Spotify and Apple Music.
+- **Calendar and reminders:** off until you turn them on.
+- **Shelf:** drag files to the notch to keep them handy, then drag them out or AirDrop them. Files stay where they are; the shelf only points to them.
+- **Mirror:** a quick look in the camera. Nothing is recorded.
+- **Battery:** shows when the charger is connected or the battery is low.
+- **Volume and brightness:** can replace the macOS pop-up. Off until you turn it on, and needs the Accessibility permission.
+
+Everything can be changed in **Settings**, from the gear in the island or the menu bar menu.
+
+Percentages in the process list are shares of the whole Mac. Activity Monitor counts per core instead, so its numbers are higher.
 
 ## Troubleshooting
 
@@ -30,7 +42,8 @@ Usage updates every 3 minutes and when your Mac wakes up.
 | --- | --- |
 | "Not logged in to Claude Code" | Log in to Claude Code, then choose **Refresh** |
 | "Signed out — log in to Claude Code again" | Log in to Claude Code again, then choose **Refresh** |
-| Spotify controls don't work | Allow Flexi to control Spotify in System Settings > Privacy & Security > Automation |
+| Music controls don't work | Allow Flexi to control Spotify or Music in System Settings > Privacy & Security > Automation |
+| A permission stopped working after an update | Turn Flexi off and on again in that list in Privacy & Security |
 
 ## Uninstall
 
@@ -38,7 +51,7 @@ Choose **Quit Flexi** from the menu, then move Flexi from Applications to the Tr
 
 ## Privacy
 
-Flexi reads the login Claude Code saved in your Keychain and sends it only to Anthropic, to check your usage. If the login has expired, Flexi renews it and saves it back to the Keychain. Album art is downloaded from Spotify. Nothing is sent anywhere else.
+Flexi reads the login Claude Code saved in your Keychain and sends it only to Anthropic, to check your usage. If the login has expired, Flexi renews it and saves it back to the Keychain. Album art is downloaded from Spotify. Calendar, camera, files and CPU readings stay on your Mac.
 
 The usage endpoint isn't a documented public API, so it may change or stop working.
 
